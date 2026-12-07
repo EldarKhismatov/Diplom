@@ -1,67 +1,46 @@
-# Дипломный проект профессии «Тестировщик»
+# Автотесты веб-сервиса «Путешествие дня»
 
-## Запуск SUT, авто-тестов и генерация репорта
+Дипломный проект профессии «Тестировщик»: автоматизация покупки тура на
+веб-сервисе — оплата дебетовой картой и покупка в кредит по данным карты.
 
-### Подключение SUT к PostgreSQL
+## Объём
 
-1. Запустить Docker Desktop
-1. Открыть проект в IntelliJ IDEA
-1. В терминале в корне проекта запустить контейнеры:
+- 56 тестовых сценариев: 40 UI + 16 API
+- Позитивные и негативные проверки полей: номер карты, срок действия,
+  владелец, CVC — включая граничные значения, неверные раскладки и пустые поля
+- Отдельные наборы для активной карты `4444 4444 4444 4441`
+  и заблокированной `4444 4444 4444 4442`
+- Прогон на двух СУБД: PostgreSQL и MySQL
 
-   `docker-compose up -d`
-1. Запустить приложение:
+## Стек
 
-   `java -jar aqa-shop.jar --spring.datasource.url=jdbc:postgresql://localhost:5432/app`
-1. Открыть второй терминал
-1. Запустить тесты:
+Java 11, Gradle, Selenide 6.17, TestNG, REST Assured 5.1, Allure,
+Docker Compose, PostgreSQL / MySQL, DBUtils, JavaFaker.
 
-   `.\gradlew clean test -DdbUrl=jdbc:postgresql://localhost:5432/app`
-1. Создать отчёт Allure и открыть в браузере
-
-   `.\gradlew allureServe`
-1. Закрыть отчёт:
-
-   **CTRL + C -> y -> Enter**
-1. Перейти в первый терминал
-1. Остановить приложение:
-
-   **CTRL + C**
-1. Остановить контейнеры:
-
-   `docker-compose down`
-   </a>
-
-### Подключение SUT к MySQL
-
-1. Запустить Docker Desktop
-1. Открыть проект в IntelliJ IDEA
-1. В терминале в корне проекта запустить контейнеры:
-
-   `docker-compose up -d`
-1. Запустить приложение:
-
-   `java -jar aqa-shop.jar --spring.datasource.url=jdbc:mysql://localhost:3306/app`
-1. Открыть второй терминал
-1. Запустить тесты:
-
-   `.\gradlew clean test -DdbUrl=jdbc:mysql://localhost:3306/app`
-1. Создать отчёт Allure и открыть в браузере
-
-   `.\gradlew allureServe`
-1. Закрыть отчёт:
-
-   **CTRL + C -> y -> Enter**
-1. Перейти в первый терминал
-1. Остановить приложение:
-
-   **CTRL + C**
-1. Остановить контейнеры:
-
-   `docker-compose down`
-   </a>
+Фреймворк: Page Object для страниц сервиса, хелперы для генерации тестовых
+данных, независимых от текущей даты и геолокации. Тесты проверяют не только
+интерфейс, но и записи о платежах в базе напрямую.
 
 ## Документация
-1. [План автоматизации](docs/Plan.md)
-1. [Отчётные документы по итогам тестирования](docs/Report.md)
-1. [Отчётные документы по итогам автоматизации](docs/Summary.md)
- </a>
+
+- [План автоматизации](docs/Plan.md) — сценарии и обоснование выбора
+- [Отчёт о тестировании](docs/Report.md)
+- [Итоги автоматизации](docs/Summary.md) — сроки, риски, что сделано
+
+## Запуск
+
+Тестируемое приложение — `aqa-shop.jar`, база поднимается в Docker Compose.
+
+**PostgreSQL**
+
+```bash
+docker-compose up -d
+java -jar aqa-shop.jar --spring.datasource.url=jdbc:postgresql://localhost:5432/app
+./gradlew clean test -DdbUrl=jdbc:postgresql://localhost:5432/app
+./gradlew allureServe
+```
+
+**MySQL** — тот же порядок с адресом `jdbc:mysql://localhost:3306/app`.
+
+Остановка: `CTRL+C` для приложения, затем `docker-compose down`.
+Отчёт Allure закрывается через `CTRL+C → y → Enter`.
